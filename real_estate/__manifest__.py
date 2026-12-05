@@ -18,7 +18,7 @@ Long description of module's purpose
     'version': '0.1',
 
     # any module necessary for this one to work correctly
-    'depends': ['base'],
+    'depends': ['base', 'crm'],
 
     # always loaded
     'data': [
@@ -27,6 +27,7 @@ Long description of module's purpose
         'views/templates.xml',
         'views/property_views.xml',
         'views/tenant_views.xml',
+        'views/crm_lead_property_type.xml',
         'views/menu.xml'
     ],
     # only loaded in demonstration mode
