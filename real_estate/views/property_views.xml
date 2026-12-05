@@ -11,7 +11,40 @@
             </tree>
         </field>
     </record>
-  <!-- Property Form View -->
+    <!-- Property Search View -->
+    <record id="view_property_search" model="ir.ui.view">
+        <field name="name">real_estate.property.search</field>
+        <field name="model">real_estate.property</field>
+        <field name="arch" type="xml">
+            <search string="Search Properties">
+                <field name="name"/>
+                <separator/>
+                <filter string="Active" name="active" domain="[('available', '=', True)]"/>
+                <filter string="Inactive" name="inactive" domain="[('available', '=', False)]"/>
+                 <separator/>
+                <group expand="0" string="Group By">
+                    <filter string="Type" name="group_by_type" context="{'group_by': 'property_type'}"/>
+                    <filter string="Availability" name="group_by_availability" context="{'group_by': 'available'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Property Action (Links views together) -->
+    <record id="action_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">real_estate.property</field>
+        <field name="view_mode">tree,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first property
+            </p>
+        </field>
+    </record>
+</odoo>
+
+
+  <!-- Property Form View 
     <record id="view_property_form" model="ir.ui.view">
         <field name="name">real_estate.property.form</field>
         <field name="model">real_estate.property</field>
@@ -31,6 +64,7 @@
                             <field name="price"/>
                         </group>
                     </group>
+                    
                     <group>
                         <group>
                             <field name="bedrooms"/>
@@ -45,15 +79,4 @@
             </form>
         </field>
     </record>
-    <!-- Property Action (Links views together) -->
-    <record id="action_property" model="ir.actions.act_window">
-        <field name="name">Properties</field>
-        <field name="res_model">real_estate.property</field>
-        <field name="view_mode">tree,form</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                Create your first property
-            </p>
-        </field>
-    </record>
-</odoo>
+-->

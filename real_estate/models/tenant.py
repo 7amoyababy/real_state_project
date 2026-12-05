@@ -13,5 +13,5 @@ class Tenant(models.Model):
     city = fields.Char(string='City')
     date_joined = fields.Date(string='Date Joined', default=fields.Date.today, readonly=True)
     date_of_birth = fields.Date(string='Date of Birth')
-    notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True)
+    notes = fields.Text(string='Notes')
