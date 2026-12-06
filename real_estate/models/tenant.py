@@ -1,4 +1,3 @@
-
 from odoo import models, fields, api
 class Tenant(models.Model):
     _name = 'real_estate.tenant'

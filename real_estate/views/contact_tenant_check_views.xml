@@ -16,7 +16,7 @@
             </xpath>
             <xpath expr="//field[@name='email']" position="attributes">
                 <attribute name="readonly">True</attribute>
-            </xpath>    
+            </xpath>      
         </field>
     </record>
 

@@ -24,6 +24,7 @@ class Lease(models.Model):
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
+    notes = fields.Text(string='Notes')
     state = fields.Selection([
         ('draft', 'Draft'),
         ('active', 'Active'),
@@ -41,3 +42,7 @@ class Lease(models.Model):
             """Mark Lease as at risk"""
             for record in self:
                 record.write({'state': 'at_risk'})
+    def get_tenant_name(self):
+        """Get Tenant Name"""
+        for record in self:
+            record.write({'notes': record.tenant_id.name})

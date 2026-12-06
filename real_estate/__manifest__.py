@@ -30,6 +30,7 @@ Long description of module's purpose
         'views/crm_lead_property_type.xml',
         'views/lease_views.xml',
         'views/contact_tenant_check_views.xml',
+        'views/contact_search_views.xml',
         'views/menu.xml'
     ],
     # only loaded in demonstration mode

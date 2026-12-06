@@ -1,0 +1,16 @@
+<odoo>
+<record id="view_partner_search_inherit" model="ir.ui.view">
+    <field name="name">res.partner.search.inherit</field>
+    <field name="model">res.partner</field>
+    <field name="inherit_id" ref="base.view_res_partner_filter"/>
+    <field name="arch" type="xml">
+
+        <xpath expr="//filter[@name='inactive']" position="after">
+            <filter name="is_tenant"
+                    string="Is Tenant"
+                    domain="[('is_tenant', '=', True)]"/>
+        </xpath>
+
+    </field>
+</record>
+</odoo>
