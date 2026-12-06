@@ -61,7 +61,41 @@
             </search>
         </field>
     </record>
+    <!-- Tenant Form View -->
+    <record id="view_tenant_form" model="ir.ui.view">
+        <field name="name">real_estate.tenant.form</field>
+        <field name="model">real_estate.tenant</field>
+        <field name="arch" type="xml">
+            <form string="Tenant">
+                <sheet>
+                    <div class="oe_title">
+                        <h1>
+                            <field name="name" placeholder="Tenant Name"/>
+                        </h1>
+                    </div>
 
+                    <group string="Personal Information">
+                        <group>
+                            <field name="email"/>
+                            <field name="phone"/>
+                            <field name="mobile"/>
+                        </group>
+                        <group>
+                            <field name="city"/>
+                            <field name="date_of_birth"/>
+                            <field name="date_joined"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Notes">
+                            <field name="notes"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
     <!-- Lease Action (Links views together) -->
     <record id="action_lease" model="ir.actions.act_window">
         <field name="name">Leases</field>
@@ -75,40 +109,3 @@
     </record>
 </odoo>
 
-
-  <!-- Property Form View 
-    <record id="view_property_form" model="ir.ui.view">
-        <field name="name">real_estate.property.form</field>
-        <field name="model">real_estate.property</field>
-        <field name="arch" type="xml">
-            <form string="Property">
-                <sheet>
-                    <div class="oe_title">
-                        <h1>
-                            <field name="name" placeholder="Property Name"/>
-                        </h1>
-                    </div>
-                    <group string="Property Details">
-                        <group>
-                            <field name="available"/>
-                        </group>
-                        <group>
-                            <field name="price"/>
-                        </group>
-                    </group>
-                    
-                    <group>
-                        <group>
-                            <field name="bedrooms"/>
-                        </group>
-                    </group>
-                    <notebook>
-                        <page string="Description">
-                            <field name="description"/>
-                        </page>
-                    </notebook>
-                </sheet>
-            </form>
-        </field>
-    </record>
--->
