@@ -7,7 +7,16 @@
         <field name="arch" type="xml">
             <xpath expr="//field[@name='category_id']" position="after">
                 <field name="is_tenant"/>
-            </xpath>      
+            </xpath>  
+             <xpath expr="//field[@name='vat']" position="attributes">
+                <attribute name="string">Tax</attribute>
+                </xpath>
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="required">True</attribute>
+            </xpath>
+            <xpath expr="//field[@name='email']" position="attributes">
+                <attribute name="readonly">True</attribute>
+            </xpath>    
         </field>
     </record>
 
