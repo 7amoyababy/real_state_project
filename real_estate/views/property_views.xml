@@ -58,26 +58,16 @@
             </kanban>
         </field>
     </record>
-    <!-- Property Action (Links views together) -->
-    <record id="action_property" model="ir.actions.act_window">
-        <field name="name">Properties</field>
-        <field name="res_model">real_estate.property</field>
-        <field name="view_mode">tree,kanban,form</field>
-        <field name="help" type="html">
-            <p class="o_view_nocontent_smiling_face">
-                Create your first property
-            </p>
-        </field>
-    </record>
-</odoo>
 
-
-  <!-- Property Form View 
+  <!-- Property Form View -->
     <record id="view_property_form" model="ir.ui.view">
         <field name="name">real_estate.property.form</field>
         <field name="model">real_estate.property</field>
         <field name="arch" type="xml">
             <form string="Property">
+             <header>
+                    <button name="mark_as_available" string="Mark as Available" type="object" invisible="available" class="oe_highlight"/>
+                </header>
                 <sheet>
                     <div class="oe_title">
                         <h1>
@@ -97,6 +87,9 @@
                         <group>
                             <field name="bedrooms"/>
                         </group>
+                        <group>
+                            <field name="property_type"/>
+                        </group>
                     </group>
                     <notebook>
                         <page string="Description">
@@ -107,4 +100,15 @@
             </form>
         </field>
     </record>
--->
+    <!-- Property Action (Links views together) -->
+    <record id="action_property" model="ir.actions.act_window">
+        <field name="name">Properties</field>
+        <field name="res_model">real_estate.property</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create your first property
+            </p>
+        </field>
+    </record>
+    </odoo>

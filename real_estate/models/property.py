@@ -18,3 +18,7 @@ class Property(models.Model):
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string='Property Type', required=True)
+    def mark_as_available(self):
+        """Mark property as available"""
+        for record in self:
+            record.write({'available': True})
