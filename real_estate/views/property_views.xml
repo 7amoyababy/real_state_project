@@ -68,6 +68,7 @@
                 <header>
                     <button name="mark_as_available" string="Mark as Available" type="object" invisible="available" class="oe_highlight"/>
                     <button name="mark_as_occupied" string="Mark as Occupied" type="object" invisible="not available" class="oe_highlight"/>
+                    <button name="get_available_properties" string="List all available proprities" type="object" class="oe_highlight"/>
                 </header>
                 <sheet>
                     <div class="oe_title">

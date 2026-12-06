@@ -4,7 +4,12 @@ class Tenant(models.Model):
     _name = 'real_estate.tenant'
     _description = 'Real Estate Tenant'
     _order = 'name asc'
-    
+
+    def get_tenant_name(self):
+        """Get Tenant Name"""
+        for record in self:
+            record.write({'notes': record.name})
+            
     # === CORE FIELDS ===
     name = fields.Char(string='Tenant Name', required=True, index=True)
     email = fields.Char(string='Email', required=True, index=True)
@@ -16,7 +21,4 @@ class Tenant(models.Model):
     active = fields.Boolean(string='Active', default=True)
     notes = fields.Text(string='Notes')
 
-    def get_tenant_name(self):
-            """Get Tenant Name"""
-            for record in self:
-                record.write({'notes': record.name})
+   

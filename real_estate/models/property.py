@@ -23,6 +23,10 @@ class Property(models.Model):
         for record in self:
             record.write({'available': True, 'description': record.name})
     def mark_as_occupied(self):
-            """Mark property as occupied"""
-            for record in self:
-                record.write({'available': False, 'description': record.name})
+        """Mark property as occupied"""
+        for record in self:
+            record.write({'available': False, 'description': record.name})
+    def get_available_properties(self):
+        available_properties = self.search([('available', '=', True)]).mapped('name')
+        self.write({'description': ', '.join(available_properties)})
+
