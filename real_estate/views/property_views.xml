@@ -67,6 +67,7 @@
             <form string="Property">
              <header>
                     <button name="mark_as_available" string="Mark as Available" type="object" invisible="available" class="oe_highlight"/>
+                    <button name="mark_as_occupied" string="Mark as Occupied" type="object" invisible="not available" class="oe_highlight"/>
                 </header>
                 <sheet>
                     <div class="oe_title">
@@ -76,7 +77,7 @@
                     </div>
                     <group string="Property Details">
                         <group>
-                            <field name="available"/>
+                            <field name="available" readonly="True"/>
                         </group>
                         <group>
                             <field name="price"/>
