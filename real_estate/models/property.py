@@ -21,8 +21,8 @@ class Property(models.Model):
     def mark_as_available(self):
         """Mark property as available"""
         for record in self:
-            record.write({'available': True})
+            record.write({'available': True, 'description': 'Available'})
     def mark_as_occupied(self):
             """Mark property as occupied"""
             for record in self:
-                record.write({'available': False})        
+                record.write({'available': False, 'description': 'Occupied'})        
