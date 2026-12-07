@@ -6,6 +6,7 @@
     <field name="arch" type="xml">
 
         <xpath expr="//filter[@name='inactive']" position="after">
+            <separator/>
             <filter name="is_tenant"
                     string="Is Tenant"
                     domain="[('is_tenant', '=', True)]"/>

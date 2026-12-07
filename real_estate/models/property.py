@@ -30,3 +30,9 @@ class Property(models.Model):
         available_properties = self.search([('available', '=', True)]).mapped('name')
         self.write({'description': ', '.join(available_properties)})
 
+    def copy(self, default=None):
+        default = dict(default or {})
+        default.update({
+            'price': False,
+        })
+        return super().copy(default)

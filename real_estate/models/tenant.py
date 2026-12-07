@@ -19,5 +19,11 @@ class Tenant(models.Model):
     date_of_birth = fields.Date(string='Date of Birth')
     active = fields.Boolean(string='Active', default=True)
     notes = fields.Text(string='Notes')
+    property_type = fields.Selection([
+        ('apartment', 'Apartment'),
+        ('house', 'House'),
+        ('villa', 'Villa'),
+        ('commercial', 'Commercial'),
+    ], string="Property Type", default="villa")
 
    
