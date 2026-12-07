@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import UserError
 class Tenant(models.Model):
     _name = 'real_estate.tenant'
     _description = 'Real Estate Tenant'
@@ -26,5 +27,25 @@ class Tenant(models.Model):
         ('villa', 'Villa'),
         ('commercial', 'Commercial'),
     ], string="Property Type", default="villa")
+    age = fields.Integer(string='Age', compute='_compute_age')
 
+    @api.depends('date_of_birth')
+    def _compute_age(self):
+        today = fields.Date.today()
+        for rec in self:
+            dob = rec.date_of_birth
+            rec.age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day)) if dob else 0
+
+    @api.model
+    def create(self, vals):
+        if not (vals.get('email') or '').strip():
+            raise UserError("Email is required to create a tenant.")
+        return super(Tenant, self).create(vals)
+
+    def copy(self, default=None):
+        if self.property_type == 'villa':
+            raise UserError("A tenant with property type Villa cannot be duplicated.")
+        default = dict(default or {})
+        default['notes'] = 'not villa'
+        return super().copy(default)
    

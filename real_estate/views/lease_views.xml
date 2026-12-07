@@ -79,21 +79,23 @@
                         </h1>
                     </div>
 
-                    <group string="Personal Information">
+                   <group string="Lease Information">
                         <group>
-                            <field name="start_date" readonly="1" />
+                            <field name="property_id"/>
+                            <field name="tenant_id"/>
+                            <field name="start_date" readonly="1"/>
                             <field name="end_date"/>
                         </group>
                         <group>
                             <field name="monthly_rent"/>
                             <field name="deposit_paid"/>
                         </group>
-                        <notebook>
-                            <page string="Notes" name="notes">
-                                <field name="notes" placeholder="Internal notes about this tenant..."/>
-                            </page>
-                        </notebook>
                     </group>
+                    <notebook>
+                        <page string="Notes" name="notes">
+                            <field name="notes" placeholder="Internal notes about this tenant..."/>
+                        </page>
+                    </notebook>
                 </sheet>
                 <div class="oe_chatter">
                     <field name="message_follower_ids"/>

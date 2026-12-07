@@ -95,6 +95,10 @@
                             <field name="date_of_birth"/>
                             <field name="date_joined"/>
                         </group>
+                        <group>
+                            <field name="property_type"/>
+                            <field name="age"/>
+                        </group>
                     </group>
                     <notebook>
                         <page string="Notes" name="notes">
