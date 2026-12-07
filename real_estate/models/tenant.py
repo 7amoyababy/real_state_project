@@ -3,6 +3,7 @@ class Tenant(models.Model):
     _name = 'real_estate.tenant'
     _description = 'Real Estate Tenant'
     _order = 'name asc'
+    _inherit = ['mail.thread', 'mail.activity.mixin']
 
     def get_tenant_name(self):
         """Get Tenant Name"""
