@@ -1,6 +1,6 @@
 
 from odoo import models, fields, api
-
+from odoo.exceptions import AccessError
 class Property(models.Model):
     _name = 'real_estate.property'
     _description = 'Real Estate Property'
@@ -20,8 +20,10 @@ class Property(models.Model):
     ], string='Property Type', required=True)
     def mark_as_available(self):
         """Mark property as available"""
+        if not self.env.user.has_group('real_estate.group_property_manager'):
+            raise AccessError("Only Property Managers can mark properties as available.")
         for record in self:
-            record.write({'available': True, 'description': record.name})
+            record.write({'available': True})
     def mark_as_occupied(self):
         """Mark property as occupied"""
         for record in self:
