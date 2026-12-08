@@ -34,6 +34,17 @@
         <field name="name">Tenant Manager</field>
         <field name="category_id" ref="module_category_real_estate_tenant"/>
                 <field name="implied_ids" eval="[(4, ref('group_tenant'))]"/>
-
+    </record>
+     <record id="property_agent_rule" model="ir.rule">
+        <field name="name">Agent: Own Properties Only</field>
+        <field name="model_id" ref="model_real_estate_property"/>
+        <field name="domain_force">[('agent_id', '=', user.id)]</field> 
+        <field name="groups" eval="[(4, ref('group_agent'))]"/>
+    </record>
+    <record id="property_agent_rule" model="ir.rule">
+        <field name="name">Agent: Own Properties Only</field>
+        <field name="model_id" ref="model_real_estate_property"/>
+        <field name="domain_force">[]</field> 
+        <field name="groups" eval="[(4, ref('group_tenant_manager'))]"/>
     </record>
 </odoo>
