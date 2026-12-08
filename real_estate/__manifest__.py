@@ -22,6 +22,7 @@ Long description of module's purpose
 
     # always loaded
     'data': [
+        'security/property_security_records_access.xml',
         'security/ir.model.access.csv',
         'data/data.xml',
         'views/views.xml',
