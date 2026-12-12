@@ -85,6 +85,8 @@
                             <field name="tenant_id"/>
                             <field name="start_date" readonly="1"/>
                             <field name="end_date"/>
+                            <field name="duration_months"/>
+
                         </group>
                         <group>
                             <field name="created_by"/>

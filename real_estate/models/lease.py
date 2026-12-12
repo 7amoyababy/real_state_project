@@ -28,6 +28,8 @@ class Lease(models.Model):
     deposit_paid = fields.Float(string='Deposit Paid')
     notes = fields.Text(string='Notes')
     active = fields.Boolean(string='Active', default=True, index=True)
+    duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)
+
     state = fields.Selection([
         ('draft', 'Draft'),
         ('active', 'Active'),
@@ -50,6 +52,15 @@ class Lease(models.Model):
         for record in self:
             record.write({'notes': record.tenant_id.name})
 
+    @api.depends('start_date', 'end_date')
+    def _compute_duration(self):
+        """Calculate lease duration in months"""
+        for record in self:
+            if record.start_date and record.end_date:
+                duration = record.end_date - record.start_date
+                record.duration_months = int(duration.days / 30)
+            else:
+                record.duration_months = 0
 
     @api.model
     def create(self, vals):
