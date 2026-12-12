@@ -35,7 +35,7 @@ class Lease(models.Model):
         ('expired', 'Expired'),
         ('cancelled', 'Cancelled'),
     ], string='Status', default='draft', required=True)
-
+    created_by = fields.Many2one("res.users", string="Created_by")
     def mark_as_active(self):
             """Mark Lease as Active"""
             for record in self:

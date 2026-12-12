@@ -7,7 +7,7 @@ class Property(models.Model):
     name = fields.Char(string='Property Name', required=True, index=True)
     description = fields.Text(string='Description')
     agent_id = fields.Many2one('res.users', string='Agent', default=lambda self: self.env.user, index=True)
-    price = fields.Float(string='Monthly Rent', required=True)    
+    price = fields.Float(string='Monthly Rent', required=True, groups="real_estate.group_property_manager" )    
     bedrooms = fields.Integer(string='Bedrooms', required=True)
     available = fields.Boolean(string='Available', default=True, index=True) 
     square_feet = fields.Float(string='square Feet')
