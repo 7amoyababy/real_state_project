@@ -23,4 +23,16 @@
               parent="menu_real_estate_root"
               action="action_lease"
               sequence="13"/>
+    <!-- Lease Payments Menu -->
+    <menuitem id="menu_lease_payment"
+              name="Lease Payments"
+              parent="menu_real_estate_root"
+              action="action_lease_payment"
+              sequence="14"/>
+              <!-- Payment Methods Menu -->
+    <menuitem id="menu_payment_method"
+              name="Payment Methods"
+              parent="menu_real_estate_root"
+              action="action_payment_method"
+              sequence="15"/>
 </odoo>
