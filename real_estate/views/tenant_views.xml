@@ -9,6 +9,7 @@
                 <field name="name"/>
                 <field name="email"/>
                 <field name="phone"/>
+                <field name="paid_amount"/>
                 <field name="mobile"/>
                 <field name="city"/>
                 <field name="date_joined"/>

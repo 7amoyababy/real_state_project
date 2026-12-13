@@ -51,4 +51,20 @@ class Tenant(models.Model):
         default = dict(default or {})
         default['notes'] = 'not villa'
         return super().copy(default)
-   
+
+
+    
+    lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases')       
+    paid_amount = fields.Float(
+        string="Paid Amount",
+        compute='_compute_paid_amount'
+    )
+
+    @api.depends('lease_ids.state', 'lease_ids.monthly_rent')
+    def _compute_paid_amount(self):
+        for record in self:
+            # This filters and sums - reads related records
+            active_leases = record.lease_ids.filtered(
+                lambda l: l.state != 'expired' and l.state != 'cancelled'
+            )
+            record.paid_amount = sum(active_leases.mapped('monthly_rent'))

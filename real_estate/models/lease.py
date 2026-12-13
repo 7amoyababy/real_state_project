@@ -25,6 +25,7 @@ class Lease(models.Model):
     start_date = fields.Date(string='Start Date')
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
+    
     deposit_paid = fields.Float(string='Deposit Paid')
     notes = fields.Text(string='Notes')
     duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)

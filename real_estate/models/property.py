@@ -54,3 +54,8 @@ class Property(models.Model):
                 lambda l: l.state != 'expired' and l.state != 'cancelled'
             )
             record.monthly_revenue = sum(active_leases.mapped('monthly_rent'))
+
+
+    @api.onchange('property_type')
+    def _onchange_property_type(self):
+        self.write({'description': f'This is a {self.property_type} property.'})
