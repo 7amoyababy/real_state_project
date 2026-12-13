@@ -16,7 +16,6 @@
                     decoration-warning="property_type == 'house'"
                     decoration-primary="property_type == 'commercial'"/>
                 <field name="available"/>
-
             </tree>
         </field>
     </record>

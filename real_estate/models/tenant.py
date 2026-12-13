@@ -65,6 +65,6 @@ class Tenant(models.Model):
         for record in self:
             # This filters and sums - reads related records
             active_leases = record.lease_ids.filtered(
-                lambda l: l.state != 'expired' and l.state != 'cancelled'
+                lambda l: l.state == 'active' 
             )
             record.paid_amount = sum(active_leases.mapped('monthly_rent'))
