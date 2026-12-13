@@ -10,6 +10,7 @@
                 <field name="start_date"/>
                 <field name="end_date"/>
                 <field name="monthly_rent"/>
+               
             </tree>
         </field>
     </record>
@@ -86,7 +87,8 @@
                             <field name="start_date" readonly="1"/>
                             <field name="end_date"/>
                             <field name="duration_months"/>
-
+                            <field name="is_active"/>
+                            
                         </group>
                         <group>
                             <field name="created_by"/>

@@ -27,9 +27,8 @@ class Lease(models.Model):
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     deposit_paid = fields.Float(string='Deposit Paid')
     notes = fields.Text(string='Notes')
-    active = fields.Boolean(string='Active', default=True, index=True)
     duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)
-
+    is_active = fields.Boolean(string='Currently Active', compute='_compute_is_active')
     state = fields.Selection([
         ('draft', 'Draft'),
         ('active', 'Active'),
@@ -61,7 +60,20 @@ class Lease(models.Model):
                 record.duration_months = int(duration.days / 30)
             else:
                 record.duration_months = 0
-
+    @api.onchange('monthly_rent')
+    def _onchange_monthly_rent(self):
+        """Set deposit as one month rent."""
+        if self.monthly_rent and not self.deposit_paid:
+            self.deposit_paid = self.monthly_rent
+    @api.depends('start_date', 'end_date', 'state')
+    def _compute_is_active(self):
+        """Check if lease is currently active"""
+        today = fields.Date.today()
+        for record in self:
+            if record.state == 'active' and record.start_date and record.end_date:
+                record.is_active = record.start_date <= today <= record.end_date
+            else:
+                record.is_active = False
     @api.model
     def create(self, vals):
         """Override create to generate lease reference"""

@@ -9,12 +9,14 @@
                 <field name="name"/>
                 <field name="agent_id"/>
                 <field name="description"/>
+                 <field name='monthly_revenue' />    
                 <field name="property_type" widget="badge"
                     decoration-info="property_type == 'apartment'"
                     decoration-success="property_type == 'villa'"
                     decoration-warning="property_type == 'house'"
                     decoration-primary="property_type == 'commercial'"/>
                 <field name="available"/>
+
             </tree>
         </field>
     </record>
