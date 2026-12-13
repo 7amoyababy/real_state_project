@@ -35,6 +35,7 @@ Long description of module's purpose
         'views/contact_search_views.xml',
         'views/lease_payment_views.xml',
         'views/payment_method_view.xml',
+        'views/maintenance_request_views.xml',
         'views/menu.xml'
     ],
     # only loaded in demonstration mode
