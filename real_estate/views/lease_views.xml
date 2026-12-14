@@ -105,11 +105,12 @@
                             <field name="notes" placeholder="Internal notes about this tenant..."/>
                         </page>
                         <page string="Payments">
-                            <field name="payments_ids" readonly="1">
+                            <field name="payment_ids" readonly="1">
                                 <tree create="false" delete="false" >
                                     <field name="name"/>
                                     <field name="amount"/>
                                     <field name="due_date"/>
+                                    <field name="payment_method_id" /> 
                                 </tree>
                             </field>                                
                         </page>

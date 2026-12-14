@@ -5,7 +5,7 @@ class MaintenanceRequest(models.Model):
     _description = 'Property Maintenance Request'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     
-    name = fields.Char()
+    name = fields.Char(string='Maintenance Reference', required=True, readonly=True, default='New', tracking=True)
     property_id = fields.Many2one(related='lease_id.property_id', store=True)
     lease_id = fields.Many2one('real_estate.lease', domain="[('state', '=', 'active')]")
     tenant_id = fields.Many2one(related='lease_id.tenant_id', store=True)
@@ -52,3 +52,10 @@ class MaintenanceRequest(models.Model):
     def write(self, vals):
         self._check_date_value(vals.get('scheduled_date'))
         return super().write(vals)
+
+    @api.model
+    def create(self, vals):
+        """Override create to generate Payment reference"""
+        vals['name'] = self.env['ir.sequence'].next_by_code(
+            'real_estate.maintenance')
+        return super(MaintenanceRequest, self).create(vals)
