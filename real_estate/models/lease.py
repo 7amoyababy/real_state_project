@@ -21,7 +21,7 @@ class Lease(models.Model):
         ondelete='cascade',
         index=True,
         tracking=True
-    )
+    )     
     start_date = fields.Date(string='Start Date')
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)

@@ -37,6 +37,7 @@ Long description of module's purpose
         'views/payment_method_view.xml',
         'views/maintenance_request_views.xml',
         'wizard/maintenance_request_wizard_views.xml',
+        'wizard/lease_payment_wizard_views.xml',
         'views/menu.xml'
     ],
     # only loaded in demonstration mode
