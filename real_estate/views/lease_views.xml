@@ -104,6 +104,15 @@
                         <page string="Notes" name="notes">
                             <field name="notes" placeholder="Internal notes about this tenant..."/>
                         </page>
+                        <page string="Payments">
+                            <field name="payments_ids" readonly="1">
+                                <tree create="false" delete="false" >
+                                    <field name="name"/>
+                                    <field name="amount"/>
+                                    <field name="due_date"/>
+                                </tree>
+                            </field>                                
+                        </page>
                     </notebook>
                 </sheet>
                 <div class="oe_chatter">
