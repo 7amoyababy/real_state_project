@@ -96,6 +96,8 @@
                             <field name="created_by"/>
                             <field name="monthly_rent"/>
                             <field name="deposit_paid"/>
+                            <field name="total_payments" readonly="1" />
+
                         </group>
                     </group>
                     <notebook>

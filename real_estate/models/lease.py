@@ -22,10 +22,16 @@ class Lease(models.Model):
         index=True,
         tracking=True
     )     
+    payments_ids = fields.One2many(
+        'lease.payment',
+        'lease_id',
+        string='Payments',
+        tracking=True
+    )
     start_date = fields.Date(string='Start Date')
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
-    
+    total_payments = fields.Float(string='Total Payments', compute='_compute_total_payments', store=True)
     deposit_paid = fields.Float(string='Deposit Paid')
     notes = fields.Text(string='Notes')
     duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)
@@ -94,3 +100,9 @@ class Lease(models.Model):
             vals['deposit_paid'] = 0.1 * vals.get('monthly_rent')    
             vals['notes'] = (vals.get('notes', '') or '') + "\nDeposit calculated for Tenant."
         return super(Lease, self).create(vals)
+
+    @api.depends('payments_ids.amount', 'payments_ids')
+    def _compute_total_payments(self):
+        """Compute total payments made for the lease"""
+        for record in self:
+            record.total_payments = sum(record.payments_ids.mapped('amount'))
