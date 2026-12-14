@@ -45,10 +45,6 @@ class Property(models.Model):
         compute='_compute_lease_count',
     )
 
-    @api.depends('lease_ids')
-    def _compute_lease_count(self):
-        for record in self:
-            record.lease_count = len(record.lease_ids)
     
     monthly_revenue = fields.Float(
         string="Monthly Revenue",
@@ -64,13 +60,11 @@ class Property(models.Model):
             )
             record.monthly_revenue = sum(active_leases.mapped('monthly_rent'))
 
-
+    @api.depends('lease_ids')
+    def _compute_lease_count(self):
+        for record in self:
+            record.lease_count = len(record.lease_ids)
     @api.onchange('lease_ids')
-    def _onchange_lease_ids(self):
-        lease_count = len(self.lease_ids)
-        lease_label = 'lease' if lease_count == 1 else 'leases'
-        self.description = f'This property has {lease_count} {lease_label}.'
-
     def action_view_lease(self):
         leases = self.mapped('lease_ids')
         if not leases:

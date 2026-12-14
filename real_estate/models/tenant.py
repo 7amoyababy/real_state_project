@@ -51,7 +51,10 @@ class Tenant(models.Model):
         default = dict(default or {})
         default['notes'] = 'not villa'
         return super().copy(default)
-
+    lease_count = fields.Integer(
+            string='Lease Count',
+            compute='_compute_lease_count',
+        )
 
     
     lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases')       
@@ -68,3 +71,26 @@ class Tenant(models.Model):
                 lambda l: l.state == 'active' 
             )
             record.paid_amount = sum(active_leases.mapped('monthly_rent'))
+
+
+
+    @api.depends('lease_ids')
+    def _compute_lease_count(self):
+            for record in self:
+                record.lease_count = len(record.lease_ids)
+    @api.onchange('lease_ids')
+    def action_view_lease(self):
+            leases = self.mapped('lease_ids')
+            if not leases:
+                return {'type': 'ir.actions.act_window_close'}
+    
+            action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_lease')
+            action['context'] = {}
+            if len(self) == 1:
+                action['context']['default_tenant_id'] = self.id
+            if len(leases) > 1:
+                action['domain'] = [('id', 'in', leases.ids)]
+            else:
+                action['views'] = [(self.env.ref('real_estate.view_lease_form').id, 'form')]
+                action['res_id'] = leases.id
+            return action
