@@ -64,7 +64,7 @@ class Property(models.Model):
     def _compute_lease_count(self):
         for record in self:
             record.lease_count = len(record.lease_ids)
-    @api.onchange('lease_ids')
+
     def action_view_lease(self):
         leases = self.mapped('lease_ids')
         if not leases:

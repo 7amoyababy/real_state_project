@@ -79,7 +79,7 @@
                     <button name="get_available_properties" string="List all available proprities" type="object" class="oe_highlight"/>
                 </header>
                 <sheet>
-                    <div class="oe_button_box" name="button_box">
+                    <div class="oe_button_box" name="button_box"  invisible="lease_count == 0">
                         <button name="action_view_lease" type="object" class="oe_stat_button" icon="fa-file-text-o">
                             <field name="lease_count" widget="statinfo" string="Leases"/>
                         </button>
