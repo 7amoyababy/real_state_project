@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-
+from odoo.exceptions import ValidationError
 class MaintenanceRequest(models.Model):
     _name = 'maintenance.request'
     _description = 'Property Maintenance Request'
@@ -7,7 +7,7 @@ class MaintenanceRequest(models.Model):
     
     name = fields.Char()
     property_id = fields.Many2one(related='lease_id.property_id', store=True)
-    lease_id = fields.Many2one('real_estate.lease')
+    lease_id = fields.Many2one('real_estate.lease', domain="[('state', '=', 'active')]")
     tenant_id = fields.Many2one(related='lease_id.tenant_id', store=True)
     
     issue_type = fields.Selection([
@@ -44,3 +44,11 @@ class MaintenanceRequest(models.Model):
     def _compute_total_cost(self):
         for request in self:
             request.total_cost =  request.actual_cost + request.actual_cost * 0.30
+
+    def _check_date_value(self, value):
+        if value and fields.Date.to_date(value) < fields.Date.context_today(self):
+            raise ValidationError("Can't make a maintenance request for a past date.")
+
+    def write(self, vals):
+        self._check_date_value(vals.get('scheduled_date'))
+        return super().write(vals)

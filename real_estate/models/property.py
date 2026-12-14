@@ -40,6 +40,15 @@ class Property(models.Model):
         return super().copy(default)
 
     lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases')    
+    lease_count = fields.Integer(
+        string='Lease Count',
+        compute='_compute_lease_count',
+    )
+
+    @api.depends('lease_ids')
+    def _compute_lease_count(self):
+        for record in self:
+            record.lease_count = len(record.lease_ids)
     
     monthly_revenue = fields.Float(
         string="Monthly Revenue",
@@ -56,6 +65,24 @@ class Property(models.Model):
             record.monthly_revenue = sum(active_leases.mapped('monthly_rent'))
 
 
-    @api.onchange('property_type')
-    def _onchange_property_type(self):
-        self.write({'description': f'This is a {self.property_type} property.'})
+    @api.onchange('lease_ids')
+    def _onchange_lease_ids(self):
+        lease_count = len(self.lease_ids)
+        lease_label = 'lease' if lease_count == 1 else 'leases'
+        self.description = f'This property has {lease_count} {lease_label}.'
+
+    def action_view_lease(self):
+        leases = self.mapped('lease_ids')
+        if not leases:
+            return {'type': 'ir.actions.act_window_close'}
+
+        action = self.env['ir.actions.actions']._for_xml_id('real_estate.action_lease')
+        action['context'] = {}
+        if len(self) == 1:
+            action['context']['default_property_id'] = self.id
+        if len(leases) > 1:
+            action['domain'] = [('id', 'in', leases.ids)]
+        else:
+            action['views'] = [(self.env.ref('real_estate.view_lease_form').id, 'form')]
+            action['res_id'] = leases.id
+        return action
