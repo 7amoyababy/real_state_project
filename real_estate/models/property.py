@@ -4,13 +4,18 @@ from odoo.exceptions import AccessError
 class Property(models.Model):
     _name = 'real_estate.property'
     _description = 'Real Estate Property'
+    _inherit = ['image.mixin']
     name = fields.Char(string='Property Name', required=True, index=True)
     description = fields.Text(string='Description')
     agent_id = fields.Many2one('res.users', string='Agent', default=lambda self: self.env.user, index=True)
     price = fields.Float(string='Monthly Rent', required=True, groups="real_estate.group_property_manager" )    
     bedrooms = fields.Integer(string='Bedrooms', required=True)
+    bathrooms = fields.Integer(string="Bathrooms", default=0)
+    available_from = fields.Date(string="Available From")
+    deposit_required = fields.Float(string="Deposit Required", default=0.0)
     available = fields.Boolean(string='Available', default=True, index=True) 
     square_feet = fields.Float(string='square Feet')
+    image_1920 = fields.Image("Image", max_width=1920, max_height=1920)
     available = fields.Boolean(string='Available', default=True, index=True) 
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
