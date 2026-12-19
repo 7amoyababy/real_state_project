@@ -22,4 +22,59 @@
             </field>
             <field name="auto_delete" eval="False"/>
     </record>
+
+    <record id="email_template_maintenance_upcoming" model="mail.template">
+            <field name="name">Maintenance: Request Reminder</field>
+            <field name="model_id" ref="real_estate.model_maintenance_request"/>
+            <field name="subject">Upcoming Maintenance Request for {{ object.property_id.name }}</field>
+            <field name="email_from">{{ (object.property_id.agent_id.email_formatted or user.email_formatted) }}</field>
+            <field name="email_to">{{ object.tenant_id.email }}</field>
+            <field name="body_html" type="html">
+                <div style="margin: 0px; padding: 0px;">
+                    <p style="margin: 0px; padding: 0px; font-size: 13px;">
+                        Dear <t t-out="object.tenant_id.name"/>,<br/><br/>
+                        This is an update about your maintenance request for
+                        <strong><t t-out="object.property_id.name"/></strong>.<br/><br/>
+                        Issue type: <strong><t t-out="object.issue_type"/></strong><br/>
+                        Description: <t t-out="object.description"/><br/><br/>
+                        Best regards,<br/>
+                        <t t-out="object.property_id.agent_id.name or 'Real Estate Management'"/>
+                    </p>
+                </div>
+            </field>
+            <field name="auto_delete" eval="False"/>
+    </record>
+
+    <record id="email_template_maintenance_summary" model="mail.template">
+        <field name="name">Maintenance: Daily Request Summary</field>
+        <field name="model_id" ref="base.model_res_users"/>
+        <field name="subject">Your Maintenance Requests</field>
+        <field name="email_from">{{ user.email_formatted }}</field>
+        <field name="email_to">{{ object.email }}</field>
+        <field name="body_html" type="html">
+            <div style="margin: 0px; padding: 0px;">
+                <p>Dear, <t t-out="object.name"/>,</p>
+                <p>Here is the list of your open maintenance requests:</p>
+                <table style="width: 100%; border-collapse: collapse;" border="1">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px;">Tenant</th>
+                            <th style="padding: 8px;">Date</th>
+                            <th style="padding: 8px;">Tenant Phone</th>
+                            <th style="padding: 8px;">Issue Type</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="object.env['maintenance.request'].search([('assigned_to', '=', object.id), ('state', 'not in', ('done', 'cancelled'))], order='id')" t-as="request">
+                            <td style="padding: 8px;" t-out="request.tenant_id.name or 'N/A'"/>
+                            <td style="padding: 8px;" t-out="ctx.get('today')"/>
+                            <td style="padding: 8px;" t-out="request.tenant_phone or request.tenant_id.phone or 'N/A'"/>
+                            <td style="padding: 8px;" t-out="dict(request._fields['issue_type'].selection).get(request.issue_type, request.issue_type)"/>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </field>
+        <field name="auto_delete" eval="False"/>
+    </record>
 </odoo>

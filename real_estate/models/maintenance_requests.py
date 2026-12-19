@@ -61,8 +61,6 @@ class MaintenanceRequest(models.Model):
             'real_estate.maintenance')
         return super(MaintenanceRequest, self).create(vals)
 
-
-    
     def _cron_auto_complete_task(self):
         """Scheduled action - expire leases whose end date has passed"""
         today = fields.Date.today()
@@ -76,3 +74,49 @@ class MaintenanceRequest(models.Model):
                     task.write({'state' : 'done'})
             else:
                 task.write({'scheduled_date' : tomorrow})
+
+    @api.model
+    def _cron_send_maintenance_summary(self):
+        requests = self.sudo().search([
+            ('assigned_to', '!=', False),
+            ('state', 'not in', ('done', 'cancelled')),
+        ], order='assigned_to, id')
+        template = self.env.ref('real_estate.email_template_maintenance_summary')
+        today = fields.Date.context_today(self)
+
+        for maintenance_user in requests.mapped('assigned_to'):
+            user_requests = requests.filtered(
+                lambda request: request.assigned_to == maintenance_user
+            )
+            if not maintenance_user.email:
+                for request in user_requests:
+                    request.message_post(
+                        body="Could not send maintenance summary: maintenance user has no email address."
+                    )
+                continue
+
+            template.with_context(today=today).send_mail(
+                maintenance_user.id,
+                force_send=True,
+            )
+            for request in user_requests:
+                request.message_post(
+                    body="Email sent to maintenance user %s" % maintenance_user.display_name
+                )
+
+
+    def send_reminder_email(self):
+        template_xml_id = 'real_estate.email_template_maintenance_upcoming'
+        if not template_xml_id:
+            return
+            
+        template = self.env.ref(template_xml_id, raise_if_not_found=False)
+        if not template:
+            return
+
+        for lease in self:
+            if not lease.tenant_id.email:
+                lease.message_post(body="Could not send reminder: Tenant has no email.")
+                continue
+            template.send_mail(lease.id, force_send=True)
+            lease.last_reminder_sent = fields.Date.today()
