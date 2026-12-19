@@ -24,6 +24,7 @@ class Tenant(models.Model):
     date_of_birth = fields.Date(string='Date of Birth')
     active = fields.Boolean(string='Active', default=True)
     notes = fields.Text(string='Notes')
+    user_id = fields.Many2one('res.users', string='Related User', index=True)
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
         ('house', 'House'),

@@ -9,6 +9,7 @@
                 <field name="name"/>
                 <field name="email"/>
                 <field name="phone"/>
+                <field name="user_id"/>           
                 <field name="paid_amount"/>
                 <field name="mobile"/>
                 <field name="city"/>
@@ -94,7 +95,7 @@
                             <field name="phone"/>
                             <field name="mobile"/>
                             <field name="active"/>
-
+                            <field name="user_id"/>           
                         </group>
                         <group>
                             <field name="city"/>
