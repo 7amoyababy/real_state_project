@@ -85,3 +85,9 @@ class Property(models.Model):
             action['views'] = [(self.env.ref('real_estate.view_lease_form').id, 'form')]
             action['res_id'] = leases.id
         return action
+
+
+    def _cron_auto_change_price(self):
+        properties = self.search([])
+        for property in properties:
+            property.write({'price': property.price*1.1})
