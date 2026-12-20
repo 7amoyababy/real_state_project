@@ -1,6 +1,6 @@
 
 from odoo import models, fields, api
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 class Property(models.Model):
     _name = 'real_estate.property'
     _description = 'Real Estate Property'
@@ -91,3 +91,25 @@ class Property(models.Model):
         properties = self.search([])
         for property in properties:
             property.write({'price': property.price*1.1})
+
+     # === VALIDATION ===
+    @api.constrains('price')
+    def _check_price(self):
+        """Ensure price is positive"""
+        for record in self:
+            if record.price <= 0:
+                raise ValidationError("Price must be positive")
+    @api.constrains('available_from')
+    def _available_from(self):
+        """Ensure available_from is a valid date"""
+        for record in self:
+            if record.available_from < fields.Date.today():
+                raise ValidationError("Available from date must be today or in the future")
+    @api.constrains('bedrooms')
+    def _check_bedrooms(self):
+        """Ensure bedrooms is a valid number"""
+        for record in self:
+            if record.bedrooms <= 5:
+                raise ValidationError("Bedrooms must be greater than 5")
+                
+                

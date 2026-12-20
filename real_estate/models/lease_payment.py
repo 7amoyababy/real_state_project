@@ -1,4 +1,5 @@
 from odoo import models, fields, api
+from odoo.exceptions import ValidationError
 
 class LeasePayment(models.Model):
     _name = 'lease.payment'
@@ -22,3 +23,11 @@ class LeasePayment(models.Model):
             vals['name'] = self.env['ir.sequence'].next_by_code(
                 'real_estate.payment')
             return super(LeasePayment, self).create(vals)
+
+
+    @api.constrains('payment_method_id')
+    def _check_payment_method(self):
+        """Ensure payment method is matched with tenant's preferred payment method"""
+        for record in self:
+            if record.payment_method_id != record.lease_id.tenant_id.preferred_payment_method_id:
+                raise ValidationError("Payment method is not matched with tenant's preferred payment method.")

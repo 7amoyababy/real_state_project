@@ -135,3 +135,6 @@ class Lease(models.Model):
         ])
         for lease in expired_leases:
             lease.write({'state': 'expired'})
+
+
+  

@@ -1,5 +1,5 @@
 from odoo import models, fields, api
-from odoo.exceptions import UserError, AccessError
+from odoo.exceptions import UserError, AccessError, ValidationError
 class Tenant(models.Model):
     _name = 'real_estate.tenant'
     _description = 'Real Estate Tenant'
@@ -25,6 +25,10 @@ class Tenant(models.Model):
     active = fields.Boolean(string='Active', default=True)
     notes = fields.Text(string='Notes')
     user_id = fields.Many2one('res.users', string='Related User', index=True)
+    preferred_payment_method_id = fields.Many2one(
+          'real_estate.payment.method',
+          string='Payment Method',
+      )
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
         ('house', 'House'),
@@ -33,12 +37,16 @@ class Tenant(models.Model):
     ], string="Property Type", default="villa")
     age = fields.Integer(string='Age', compute='_compute_age')
 
-    @api.depends('date_of_birth')
+    @api.constrains('date_of_birth')
     def _compute_age(self):
         today = fields.Date.today()
         for rec in self:
             dob = rec.date_of_birth
             rec.age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day)) if dob else 0
+            if rec.age < 20:
+                raise ValidationError(
+                    "you are too young to rent here go take your pocket money from your father"
+                )
 
     @api.model
     def create(self, vals):
@@ -95,3 +103,24 @@ class Tenant(models.Model):
                 action['views'] = [(self.env.ref('real_estate.view_lease_form').id, 'form')]
                 action['res_id'] = leases.id
             return action
+
+
+    # === VALIDATION ===
+    @api.constrains('start_date', 'end_date')
+    def _check_dates(self):
+        """Ensure end date is after start date"""
+        for record in self:
+            if record.start_date and record.end_date:
+                if record.end_date <= record.start_date:
+                    raise ValidationError("End date must be after start date")
+
+    _sql_constraints = [
+        ('email_unique', 'UNIQUE(email)', 'Email must be unique! This email is already registered.'),
+    ]
+
+    @api.constrains('phone', 'mobile')
+    def _check_phone_mobile(self):
+        """Ensure phone or mobile is provided"""
+        for record in self:
+            if record.phone == record.mobile:
+                raise ValidationError("Both phone and mobile must be unique. They cannot be the same.")

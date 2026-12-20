@@ -95,7 +95,9 @@
                             <field name="phone"/>
                             <field name="mobile"/>
                             <field name="active"/>
-                            <field name="user_id"/>           
+                            <field name="user_id"/> 
+                            <field name="preferred_payment_method_id"/>    
+      
                         </group>
                         <group>
                             <field name="city"/>

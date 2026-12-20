@@ -28,6 +28,7 @@ Long description of module's purpose
         'views/views.xml',
         'views/templates.xml',
         'views/portal_templates.xml',
+        
         'views/payment_portal_templates.xml',
         'views/maintenance_portal_templates.xml',
         'views/property_templates.xml',
@@ -45,6 +46,7 @@ Long description of module's purpose
         'views/maintenance_request_views.xml',
         'wizard/maintenance_request_wizard_views.xml',
         'wizard/lease_payment_wizard_views.xml',
+        'wizard/bulk_action_maintenance_wizard_views.xml',
         'views/menu.xml'
     ],
     # only loaded in demonstration mode
