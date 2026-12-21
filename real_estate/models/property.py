@@ -17,6 +17,7 @@ class Property(models.Model):
     square_feet = fields.Float(string='square Feet')
     image_1920 = fields.Image("Image", max_width=1920, max_height=1920)
     available = fields.Boolean(string='Available', default=True, index=True) 
+    currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
     property_type = fields.Selection([
         ('apartment', 'Apartment'),
         ('house', 'House'),
@@ -111,5 +112,8 @@ class Property(models.Model):
         for record in self:
             if record.bedrooms <= 5:
                 raise ValidationError("Bedrooms must be greater than 5")
-                
+    
+    def action_print_property_summary(self):
+        self.ensure_one()
+        return self.env.ref('real_estate.action_report_property_summary').report_action(self)
                 

@@ -28,7 +28,9 @@ Long description of module's purpose
         'views/views.xml',
         'views/templates.xml',
         'views/portal_templates.xml',
-        
+        'reports/reports.xml',
+        'reports/property_report_template.xml',
+        'reports/tenant_report_template.xml',
         'views/payment_portal_templates.xml',
         'views/maintenance_portal_templates.xml',
         'views/property_templates.xml',
@@ -47,11 +49,15 @@ Long description of module's purpose
         'wizard/maintenance_request_wizard_views.xml',
         'wizard/lease_payment_wizard_views.xml',
         'wizard/bulk_action_maintenance_wizard_views.xml',
+        'wizard/bulk_change_lease_state_wizard_view.xml',
         'views/menu.xml'
     ],
     # only loaded in demonstration mode
     'demo': [
         'demo/demo.xml',
     ],
+    'external_dependencies': {
+        'python': ['xlsxwriter'],  # or 'openpyxl'
+    }, 
 }
 

@@ -6,6 +6,11 @@ class Lease(models.Model):
     _description = 'Property Lease Agreement'
     _inherit = ['mail.thread', 'mail.activity.mixin']
     name = fields.Char(string='Lease Reference', required=True, readonly=True, default='New', tracking=True)
+    currency_id = fields.Many2one(
+    'res.currency',
+    string='Currency',
+    default=lambda self: self.env.company.currency_id,
+    )
     property_id = fields.Many2one(
         'real_estate.property',
         string='Property',

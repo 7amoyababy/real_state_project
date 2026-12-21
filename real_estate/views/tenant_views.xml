@@ -73,6 +73,8 @@
         <field name="arch" type="xml">
             <form string="Tenant">
                 <header>
+                    <button name="action_print_tenant_summary" string="Print PDF Report" type="object" class="btn-primary"/>
+
                     <button name="get_tenant_name" string="Get Tenant Name" type="object" class="oe_highlight"/>
                 </header>
                 <sheet>

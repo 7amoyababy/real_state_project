@@ -14,3 +14,4 @@ access_maintenance_request_all,maintenance.request.all,model_maintenance_request
 access_maintenance_request_wizard_all,maintenance.request.wizard.all,model_maintenance_request_wizard,,1,1,1,1
 access_lease_payment_wizard_all,lease.payment.wizard.all,model_lease_payment_wizard,,1,1,1,1
 access_maintenance_bulk_assign_wizard_all,maintenance.bulk.assign.wizard.all,model_maintenance_bulk_assign_wizard,,1,1,1,1
+access_lease_bulk_change_state_wizard_all,lease.bulk.change.state.wizard.all,model_lease_bulk_change_state_wizard,,1,1,1,1

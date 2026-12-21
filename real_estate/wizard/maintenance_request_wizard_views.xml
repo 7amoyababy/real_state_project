@@ -6,7 +6,7 @@
             <form string="Maintenance Request">
                 <group>
                     <group>
-                        <field name="lease_id" readonly="1"/>
+                        <field name="lease_id"/>
                         <field name="property_id"/>
                     </group>
                     <group>

@@ -76,6 +76,7 @@
                 <header>
                     <button name="mark_as_available" string="Mark as Available" type="object" invisible="available" class="oe_highlight"/>
                     <button name="mark_as_occupied" string="Mark as Occupied" type="object" invisible="not available" class="oe_highlight"/>
+                    <button name="action_print_property_summary" string="Print PDF Report" type="object" class="btn-primary"/>
                     <button name="get_available_properties" string="List all available proprities" type="object" class="oe_highlight"/>
                 </header>
                 <sheet>
@@ -109,6 +110,7 @@
                         <group>
                             <field name="property_type"/>
                             <field name="agent_id"/>
+                            <field name="currency_id"/>
                         </group>
                     </group>
                     <notebook>

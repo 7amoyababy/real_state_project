@@ -16,7 +16,6 @@
             </form>
         </field>
     </record>
-
     <!-- Bulk Assign Action (Action Menu) -->
     <record id="action_maintenance_bulk_assign" model="ir.actions.act_window">
         <field name="name">Bulk Assign</field>
@@ -27,5 +26,7 @@
         <field name="binding_view_types">list</field>
         <field name="context">{'default_request_ids': active_ids}</field>
     </record>
+
+   
 
     </odoo>

@@ -25,6 +25,8 @@ class Tenant(models.Model):
     active = fields.Boolean(string='Active', default=True)
     notes = fields.Text(string='Notes')
     user_id = fields.Many2one('res.users', string='Related User', index=True)
+    currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
+
     preferred_payment_method_id = fields.Many2one(
           'real_estate.payment.method',
           string='Payment Method',
@@ -66,7 +68,7 @@ class Tenant(models.Model):
         )
 
     
-    lease_ids = fields.One2many('real_estate.lease', 'property_id', string='Leases')       
+    lease_ids = fields.One2many('real_estate.lease', 'tenant_id', string='Leases')
     paid_amount = fields.Float(
         string="Paid Amount",
         compute='_compute_paid_amount'
@@ -124,3 +126,7 @@ class Tenant(models.Model):
         for record in self:
             if record.phone == record.mobile:
                 raise ValidationError("Both phone and mobile must be unique. They cannot be the same.")
+
+    def action_print_tenant_summary(self):
+            self.ensure_one()
+            return self.env.ref('real_estate.action_report_tenant_summary').report_action(self)
