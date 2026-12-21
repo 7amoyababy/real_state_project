@@ -1,0 +1,121 @@
+<odoo>
+    <template id="report_lease_summary">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Lease Summary: <span t-field="o.name"/></h2>
+                        
+                        <!-- Lease Details -->
+                        <div class="row mt-4">
+                            <div class="col-6">
+                                <strong>property Name:</strong>
+                                <span t-field="o.property_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Tenant Name:</strong>
+                                <span t-field="o.tenant_id.name"/>
+                            </div>
+                        </div>
+
+                        <div class="row mt-2">
+                            <div class="col-6">
+                                <strong>Total Maintenance Costs:</strong><br/>
+                                <span t-field="o.total_maintenance_costs"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Total payments</strong>
+                                <span t-field="o.total_payments"/>
+                            </div>
+                        </div>
+
+                <!-- <table style="width: 100%; border-collapse: collapse;" border="1">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px;">Maintenance Requests</th>
+                            <th style="padding: 8px;">Cost</th>
+                            <th style="padding: 8px;">Total Revenue</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="object.env['maintenance.request'].search([('assigned_to', '=', object.id), ('state', 'not in', ('done', 'cancelled'))], order='id')" t-as="request">
+                            <td style="padding: 8px;" t-out="request.tenant_id.name or 'N/A'"/>
+                            <td style="padding: 8px;" t-out="request.actual_cost"/>
+                            <td style="padding: 8px;" t-out="request.total_cost"/>
+                        </tr>
+                    </tbody>
+                </table> -->
+                <div class="row mt-3 mb-3">
+                    <div class="col-12">
+                        <strong>Maintenance Rquests for this lease</strong>
+                    </div>
+                </div>
+
+                <t t-set="requests" t-value="o.maintenance_ids"/>
+                <table class="table table-sm text-center">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Date</th>
+                            <th>Maintenance Request State</th>
+                            <th>Total Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="requests" t-as="request">
+                            <td><span t-field="request.display_name"/></td>
+                            <td><span t-field="request.completion_date"/></td>
+                            <td><span t-field="request.state"/></td>
+                            <td><span t-field="request.total_cost"/></td>
+                        </tr>
+                        <tr t-if="not requests">
+                            <td colspan="2">No open maintenance requests.</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="row mt-3 mb-3">
+                    <div class="col-12">
+                        <strong>Payments Recieved from this lease</strong>
+                    </div>
+                </div>
+                <t t-set="requests" t-value="o.payment_ids"/>
+                <table class="table table-sm text-center">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Date</th>
+                            <th>Payment Method</th>
+                            <th>Amount</th>
+                            
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="requests" t-as="request">
+                            <td><span t-field="request.display_name"/></td>
+                            <td><span t-field="request.payment_date"/></td>
+                            <td><span t-field="request.payment_method_id"/></td>
+                            <td><span t-field="request.amount"/></td>
+                           
+                        </tr>
+                        <tr t-if="not requests">
+                            <td colspan="2">No open maintenance requests.</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                        <!-- Footer Note -->
+                        <div class="row mt-5">
+                            <div class="col-12">
+                                <p class="text-muted">
+                                    <small>
+                                        Generated on <span t-esc="context_timestamp(datetime.datetime.now()).strftime('%Y-%m-%d %H:%M')"/>
+                                    </small>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

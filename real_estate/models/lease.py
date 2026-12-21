@@ -33,10 +33,17 @@ class Lease(models.Model):
         string='Payments',
         tracking=True
     )
+    maintenance_ids = fields.One2many(
+            'maintenance.request',
+            'lease_id',
+            string='Maintenance Costs',
+            tracking=True
+        )
     start_date = fields.Date(string='Start Date')
     end_date = fields.Date(string='End Date', required=True)
     monthly_rent = fields.Float(string='Monthly Rent', required=True)
     total_payments = fields.Float(string='Total Payments', compute='_compute_total_payments', store=True)
+    total_maintenance_costs = fields.Float(string='Total Maintenance Costs', compute='_compute_total_maintenance_costs', store=True)
     deposit_paid = fields.Float(string='Deposit Paid')
     notes = fields.Text(string='Notes')
     duration_months = fields.Integer(string='Duration (Months)', compute='_compute_duration', store=True)
@@ -111,6 +118,11 @@ class Lease(models.Model):
         """Compute total payments made for the lease"""
         for record in self:
             record.total_payments = sum(record.payment_ids.mapped('amount'))
+    @api.depends('maintenance_ids.total_cost', 'maintenance_ids')
+    def _compute_total_maintenance_costs(self):
+        """Compute total maintenance costs for the lease"""
+        for record in self:
+            record.total_maintenance_costs = sum(record.maintenance_ids.mapped('total_cost'))
 
 
     next_payment_date = fields.Date(string='Next Payment Date')
@@ -142,4 +154,6 @@ class Lease(models.Model):
             lease.write({'state': 'expired'})
 
 
-  
+    def action_print_lease_summary(self):
+        self.ensure_one()
+        return self.env.ref("real_estate.action_report_lease_summary").report_action(self)

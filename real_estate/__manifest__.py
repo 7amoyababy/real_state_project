@@ -31,6 +31,7 @@ Long description of module's purpose
         'reports/reports.xml',
         'reports/property_report_template.xml',
         'reports/tenant_report_template.xml',
+        'reports/lease_report_template.xml',
         'views/payment_portal_templates.xml',
         'views/maintenance_portal_templates.xml',
         'views/property_templates.xml',
