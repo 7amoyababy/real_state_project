@@ -91,7 +91,14 @@ class RealEstateAPI(http.Controller):
                         'property Name': lease.property_id.name,
                         'start_date': lease.start_date.isoformat(),
                         'end_date': lease.end_date.isoformat(),
-                        'state': lease.state 
+                        'state': lease.state,
+                        'payments' : [{
+                             'name' : payment.name
+                        }for payment in lease.payment_ids],
+                        'maintenance_requests' : [{
+                            'name' : request.name
+                        }for request in lease.maintenance_ids],
+                        
                     }
                 }
                 return request.make_response(
