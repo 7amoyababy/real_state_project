@@ -1,0 +1,164 @@
+import odoo
+from odoo import http, fields
+from odoo.http import request
+import json
+import hmac
+from functools import wraps
+
+class RealEstateAPI(http.Controller):
+
+    @http.route('/api/properties/<int:property_id>', type='http', auth='public', methods=['GET'], csrf=False)
+# @validate_token
+    def get_property(self, property_id):
+        """
+        GET http://localhost:8017/api/properties/23
+        """
+        try:
+            prop = request.env['real_estate.property'].sudo().browse(property_id)
+            
+            if not prop.exists():
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Property not found'}),
+                    headers={'Content-Type': 'application/json'}
+                )
+            data = {
+                'status': 'success',
+                'data': {
+                    'id': prop.id,
+                    'name': prop.name,
+                    'description': prop.description,
+                    'price': prop.price,
+                    'state': prop.state if hasattr(prop, 'state') else ('available' if prop.available else 'rented')
+                }
+            }
+            return request.make_response(
+                json.dumps(data),
+                headers={'Content-Type': 'application/json'}
+            )
+        except Exception as e:
+            return request.make_response(
+                json.dumps({'status': 'error', 'message': str(e)}),
+                headers={'Content-Type': 'application/json'}
+            )
+
+    @http.route('/api/tenants/<int:tenant_id>', type='http', auth='public', methods=['GET'], csrf=False)
+# @validate_token
+    def get_tenant(self, tenant_id):
+        try:
+            tenant = request.env['real_estate.tenant'].sudo().browse(tenant_id)
+            
+            if not tenant.exists():
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Tenant not found'}),
+                    headers={'Content-Type': 'application/json'}
+                )
+            data = {
+                'status': 'success',
+                'data': {
+                    'id': tenant.id,
+                    'name': tenant.name,
+                    'email': tenant.email,
+                    'date_joined': tenant.date_joined.isoformat(),
+                    'state': tenant.state if hasattr(tenant, 'state') else ('active' if tenant.active else 'rented')
+                }
+            }
+            return request.make_response(
+                json.dumps(data),
+                headers={'Content-Type': 'application/json'}
+            )
+        except Exception as e:
+            return request.make_response(
+                json.dumps({'status': 'error', 'message': str(e)}),
+                headers={'Content-Type': 'application/json'}
+            )
+
+    @http.route('/api/leases/<int:lease_id>', type='http', auth='public', methods=['GET'], csrf=False)
+    # @validate_token
+    def get_lease(self, lease_id):
+            try:
+                lease = request.env['real_estate.lease'].sudo().browse(lease_id)
+                
+                if not lease.exists():
+                    return request.make_response(
+                        json.dumps({'status': 'error', 'message': 'Lease not found'}),
+                        headers={'Content-Type': 'application/json'}
+                    )
+                data = {
+                    'status': 'success',
+                    'data': {
+                        'id': lease.id,
+                        'Tenant Name': lease.tenant_id.name,
+                        'property Name': lease.property_id.name,
+                        'start_date': lease.start_date.isoformat(),
+                        'end_date': lease.end_date.isoformat(),
+                        'state': lease.state 
+                    }
+                }
+                return request.make_response(
+                    json.dumps(data),
+                    headers={'Content-Type': 'application/json'}
+                )
+            except Exception as e:
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': str(e)}),
+                    headers={'Content-Type': 'application/json'}
+                )
+
+    @http.route('/api/payments/<int:payment_id>', type='http', auth='public', methods=['GET'], csrf=False)
+    # @validate_token
+    def get_payments(self, payment_id):
+            try:
+                payment = request.env['lease.payment'].sudo().browse(payment_id)
+                
+                if not payment.exists():
+                    return request.make_response(
+                        json.dumps({'status': 'error', 'message': 'Payment not found'}),
+                        headers={'Content-Type': 'application/json'}
+                    )
+                data = {
+                    'status': 'success',
+                    'data': {
+                        'id': payment.id,
+                        'Tenant Name': payment.lease_id.tenant_id.name,
+                        'property Name': payment.lease_id.property_id.name,
+                        'due_date': payment.due_date.isoformat(),
+                        'amount': payment.amount
+                    }
+                }
+                return request.make_response(
+                    json.dumps(data),
+                    headers={'Content-Type': 'application/json'}
+                )
+            except Exception as e:
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': str(e)}),
+                    headers={'Content-Type': 'application/json'}
+                )
+
+    @http.route('/api/contacts/', type='http', auth='public', methods=['GET'], csrf=False)
+        # @validate_token
+    def get_res_partner(self):
+                try:
+                    contacts = request.env['res.partner'].sudo().search([('is_tenant', '=', True)])
+                    
+                    if not contacts.exists():
+                        return request.make_response(
+                            json.dumps({'status': 'error', 'message': 'Contacts not found'}),
+                            headers={'Content-Type': 'application/json'}
+                        )
+                    data = {
+                        'status': 'success',
+                        'data': [{
+                                'id': contact.id,
+                                'tenant_name': contact.name,
+                                } for contact in contacts],
+                        }
+                    return request.make_response(
+                        json.dumps(data),
+                        headers={'Content-Type': 'application/json'}
+                    )
+                except Exception as e:
+                    return request.make_response(
+                        json.dumps({'status': 'error', 'message': str(e)}),
+                        headers={'Content-Type': 'application/json'}
+                    )
