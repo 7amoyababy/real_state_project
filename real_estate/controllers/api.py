@@ -208,37 +208,9 @@ class RealEstateAPI(http.Controller):
                 'message': str(e)
             }
 
-    @http.route('/api/tenants/create', type='json', auth='public', methods=['POST'], csrf=False)
-    def create_property(self, **kwargs):
-        try:
-            params = kwargs.get('params', kwargs)
-            if not params.get('name') or not params.get('email') or not params.get('external_id'):
-                return {
-                    'status': 'error',
-                    'message': 'Name, Email and External ID are required'
-                }
-            tenant_obj = request.env['real_estate.tenant'].sudo().create({
-                'name': params.get('name'),
-                'email': params.get('email'),
-                'external_id': params.get('external_id'),
-            })
-            return {
-                'status': 'success',
-                'message': 'Tenant created successfully',
-                'data': {
-                    'property_id': tenant_obj.id,
-                    'name': tenant_obj.name,
-                    'external_id': tenant_obj.external_id
-                }
-            }
-        except Exception as e:
-            return {
-                'status': 'error',
-                'message': str(e)
-            }
 
     @http.route('/api/tenants/create', type='json', auth='public', methods=['POST'], csrf=False)
-    def create_property(self, **kwargs):
+    def create_tenant(self, **kwargs):
             try:
                 params = kwargs.get('params', kwargs)
                 if not params.get('name') or not params.get('email') or not params.get('external_id'):
@@ -269,9 +241,9 @@ class RealEstateAPI(http.Controller):
 
     @http.route('/api/properties/available/<int:property_id>', type='http', auth='public', methods=['POST'], csrf=False)
 # @validate_token
-    def get_property(self, property_id):
+    def post_property_as_available(self, property_id):
         """
-        GET http://localhost:8017/api/properties/23
+        GET http://localhost:8017/api/properties/available/38
         """
         try:
             prop = request.env['real_estate.property'].sudo().browse(property_id)
@@ -285,6 +257,28 @@ class RealEstateAPI(http.Controller):
             return request.make_json_response({
                 'status': 'success',
                 'message': 'Property marked as available',
+                })
+        except Exception as e:
+            return request.make_response(
+                json.dumps({'status': 'error', 'message': str(e)}),
+                headers={'Content-Type': 'application/json'}
+            )
+
+    @http.route('/api/leases/risk/<int:lease_id>', type='http', auth='public', methods=['POST'], csrf=False)
+# @validate_token
+    def post_lease_at_risk(self, lease_id):
+        try:
+            lease = request.env['real_estate.lease'].sudo().browse(lease_id)
+            
+            if not lease.exists():
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Lease not found'}),
+                    headers={'Content-Type': 'application/json'}
+                )
+            lease.mark_as_at_risk()
+            return request.make_json_response({
+                'status': 'success',
+                'message': 'Lease marked as at risk ',
                 })
         except Exception as e:
             return request.make_response(
