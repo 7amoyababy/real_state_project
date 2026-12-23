@@ -316,3 +316,75 @@ class RealEstateAPI(http.Controller):
                         'status': 'error',
                         'message': str(e)
                     }
+
+    @http.route('/api/properties/list', type='json', auth='public', methods=['POST'], csrf=False)
+    def list_properties(self, **kwargs):
+        try:
+            params = kwargs
+            domain = []
+            if params.get('min_price'):
+                domain.append(('price', '>=', params['min_price']))
+            if params.get('max_price'):
+                domain.append(('price', '<=', params['max_price']))
+            if params.get('property_type'):
+                domain.append(('property_type', '=', params['property_type']))
+            
+            properties = request.env['real_estate.property'].sudo().search(
+                domain, 
+            )
+            data = []
+            for prop in properties:
+                data.append({
+                    'id': prop.id,
+                    'name': prop.name,
+                    'price': prop.price,
+                    'bedrooms': prop.bedrooms,
+                    'property_type': prop.property_type,
+                    'available': prop.available,
+                })
+            
+            return {
+                'status': 'success',
+                'count': len(data),
+                'data': data
+            }
+            
+        except Exception as e:
+            return {
+                'status': 'error',
+                'message': str(e)
+            }
+    @http.route('/api/tenants/list', type='json', auth='public', methods=['POST'], csrf=False)
+    def list_tenants(self, **kwargs):
+        try:
+            params = kwargs
+            if not params.get('phone') :
+                            return {
+                                'status': 'error',
+                                'message': 'Phone is required'
+                            }
+            domain = []
+            if params.get('phone'):
+                domain.append(('phone', 'ilike', params['phone']))
+            
+            properties = request.env['real_estate.tenant'].sudo().search(
+                domain, 
+            )
+            data = []
+            for prop in properties:
+                data.append({
+                    
+                    'phone': prop.phone,
+                })
+            
+            return {
+                'status': 'success',
+                'count': len(data),
+                'data': data
+            }
+            
+        except Exception as e:
+            return {
+                'status': 'error',
+                'message': str(e)
+            }
