@@ -8,7 +8,7 @@ from datetime import datetime
 import pytz
 class RealEstateAPI(http.Controller):
 
-    @http.route('/api/properties/<int:property_id>', type='http', auth='public', methods=['GET'], csrf=False)
+    @http.route('/api/properties/<int:property_id>', type='http', auth='user', methods=['GET'], csrf=False)
 # @validate_token
     def get_property(self, property_id):
         """
@@ -22,7 +22,7 @@ class RealEstateAPI(http.Controller):
                     headers=[('Content-Type', 'application/json')],
                     status=403,
                 )
-            prop = request.env['real_estate.property'].sudo().browse(property_id)
+            prop = request.env['real_estate.property'].browse(property_id)
             
             if not prop.exists():
                 return request.make_response(
@@ -49,11 +49,11 @@ class RealEstateAPI(http.Controller):
                 headers={'Content-Type': 'application/json'}
             )
 
-    @http.route('/api/tenants/<int:tenant_id>', type='http', auth='public', methods=['GET'], csrf=False)
+    @http.route('/api/tenants/<int:tenant_id>', type='http', auth='user', methods=['GET'], csrf=False)
 # @validate_token
     def get_tenant(self, tenant_id):
         try:
-            tenant = request.env['real_estate.tenant'].sudo().browse(tenant_id)
+            tenant = request.env['real_estate.tenant'].browse(tenant_id)
             
             if not tenant.exists():
                 return request.make_response(
@@ -80,11 +80,11 @@ class RealEstateAPI(http.Controller):
                 headers={'Content-Type': 'application/json'}
             )
 
-    @http.route('/api/leases/<int:lease_id>', type='http', auth='public', methods=['GET'], csrf=False)
+    @http.route('/api/leases/<int:lease_id>', type='http', auth='user', methods=['GET'], csrf=False)
     # @validate_token
     def get_lease(self, lease_id):
             try:
-                lease = request.env['real_estate.lease'].sudo().browse(lease_id)
+                lease = request.env['real_estate.lease'].browse(lease_id)
                 
                 if not lease.exists():
                     return request.make_response(
@@ -119,11 +119,11 @@ class RealEstateAPI(http.Controller):
                     headers={'Content-Type': 'application/json'}
                 )
 
-    @http.route('/api/payments/<int:payment_id>', type='http', auth='public', methods=['GET'], csrf=False)
+    @http.route('/api/payments/<int:payment_id>', type='http', auth='user', methods=['GET'], csrf=False)
     # @validate_token
     def get_payments(self, payment_id):
             try:
-                payment = request.env['lease.payment'].sudo().browse(payment_id)
+                payment = request.env['lease.payment'].browse(payment_id)
                 
                 if not payment.exists():
                     return request.make_response(
@@ -150,11 +150,11 @@ class RealEstateAPI(http.Controller):
                     headers={'Content-Type': 'application/json'}
                 )
 
-    @http.route('/api/contacts/', type='http', auth='public', methods=['GET'], csrf=False)
+    @http.route('/api/contacts/', type='http', auth='user', methods=['GET'], csrf=False)
         # @validate_token
     def get_res_partner(self):
                 try:
-                    contacts = request.env['res.partner'].sudo().search([('is_tenant', '=', True)])
+                    contacts = request.env['res.partner'].search([('is_tenant', '=', True)])
                     
                     if not contacts.exists():
                         return request.make_response(
@@ -177,7 +177,7 @@ class RealEstateAPI(http.Controller):
                         json.dumps({'status': 'error', 'message': str(e)}),
                         headers={'Content-Type': 'application/json'}
                     )
-    @http.route('/api/properties/create', type='json', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/properties/create', type='json', auth='user', methods=['POST'], csrf=False)
     def create_property(self, **kwargs):
         try:
             params = kwargs.get('params', kwargs)
@@ -186,6 +186,8 @@ class RealEstateAPI(http.Controller):
                     'status': 'error',
                     'message': 'Name, price and External ID are required'
                 }
+           
+
             property_obj = request.env['real_estate.property'].sudo().create({
                 'name': params.get('name'),
                 'price': params.get('price'),
@@ -199,7 +201,8 @@ class RealEstateAPI(http.Controller):
                 'data': {
                     'property_id': property_obj.id,
                     'name': property_obj.name,
-                    'external_id': property_obj.external_id
+                    'external_id': property_obj.external_id,
+                    'created_from_api': True
                 }
             }
         except Exception as e:
@@ -209,7 +212,7 @@ class RealEstateAPI(http.Controller):
             }
 
 
-    @http.route('/api/tenants/create', type='json', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/tenants/create', type='json', auth='user', methods=['POST'], csrf=False)
     def create_tenant(self, **kwargs):
             try:
                 params = kwargs.get('params', kwargs)
@@ -223,13 +226,16 @@ class RealEstateAPI(http.Controller):
                     'email': params.get('email'),
                     'external_id': params.get('external_id'),
                 })
+
                 return {
                     'status': 'success',
                     'message': 'Tenant created successfully',
                     'data': {
                         'property_id': tenant_obj.id,
                         'name': tenant_obj.name,
-                        'external_id': tenant_obj.external_id
+                        'external_id': tenant_obj.external_id,
+                        'created_from_api': True
+
                     }
                 }
             except Exception as e:
@@ -239,14 +245,14 @@ class RealEstateAPI(http.Controller):
                 }
 
 
-    @http.route('/api/properties/available/<int:property_id>', type='http', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/properties/available/<int:property_id>', type='http', auth='user', methods=['POST'], csrf=False)
 # @validate_token
     def post_property_as_available(self, property_id):
         """
         GET http://localhost:8017/api/properties/available/38
         """
         try:
-            prop = request.env['real_estate.property'].sudo().browse(property_id)
+            prop = request.env['real_estate.property'].browse(property_id)
             
             if not prop.exists():
                 return request.make_response(
@@ -264,11 +270,11 @@ class RealEstateAPI(http.Controller):
                 headers={'Content-Type': 'application/json'}
             )
 
-    @http.route('/api/leases/risk/<int:lease_id>', type='http', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/leases/risk/<int:lease_id>', type='http', auth='user', methods=['POST'], csrf=False)
 # @validate_token
     def post_lease_at_risk(self, lease_id):
         try:
-            lease = request.env['real_estate.lease'].sudo().browse(lease_id)
+            lease = request.env['real_estate.lease'].browse(lease_id)
             
             if not lease.exists():
                 return request.make_response(
@@ -286,7 +292,7 @@ class RealEstateAPI(http.Controller):
                 headers={'Content-Type': 'application/json'}
             )
 
-    @http.route('/api/payments/create', type='json', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/payments/create', type='json', auth='user', methods=['POST'], csrf=False)
     def create_payments(self, **kwargs):
                 try:
                     params = kwargs.get('params', kwargs)
@@ -295,7 +301,7 @@ class RealEstateAPI(http.Controller):
                             'status': 'error',
                             'message': 'Name, lease_id, amount and due_date are required'
                         }
-                    payment_obj = request.env['lease.payment'].sudo().create({
+                    payment_obj = request.env['lease.payment'].create({
                         'name': params.get('name'),
                         'lease_id': params.get('lease_id'),
                         'due_date': params.get('due_date'),
@@ -317,7 +323,7 @@ class RealEstateAPI(http.Controller):
                         'message': str(e)
                     }
 
-    @http.route('/api/properties/list', type='json', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/properties/list', type='json', auth='user', methods=['POST'], csrf=False)
     def list_properties(self, **kwargs):
         try:
             params = kwargs
@@ -329,7 +335,7 @@ class RealEstateAPI(http.Controller):
             if params.get('property_type'):
                 domain.append(('property_type', '=', params['property_type']))
             
-            properties = request.env['real_estate.property'].sudo().search(
+            properties = request.env['real_estate.property'].search(
                 domain, 
             )
             data = []
@@ -354,7 +360,7 @@ class RealEstateAPI(http.Controller):
                 'status': 'error',
                 'message': str(e)
             }
-    @http.route('/api/tenants/list', type='json', auth='public', methods=['POST'], csrf=False)
+    @http.route('/api/tenants/list', type='json', auth='user', methods=['POST'], csrf=False)
     def list_tenants(self, **kwargs):
         try:
             params = kwargs
@@ -367,7 +373,7 @@ class RealEstateAPI(http.Controller):
             if params.get('phone'):
                 domain.append(('phone', 'ilike', params['phone']))
             
-            properties = request.env['real_estate.tenant'].sudo().search(
+            properties = request.env['real_estate.tenant'].search(
                 domain, 
             )
             data = []
@@ -383,6 +389,41 @@ class RealEstateAPI(http.Controller):
                 'data': data
             }
             
+        except Exception as e:
+            return {
+                'status': 'error',
+                'message': str(e)
+            }
+
+    @http.route('/api/login', type='json', auth='public', methods=['POST'], csrf=False)
+    def login(self, **kwargs):
+        try:
+            params = kwargs.get('params', kwargs) if kwargs else {}
+            db = params.get('db') or request.db
+            login = params.get('login')
+            password = params.get('password')
+
+            if not db or not login or password is None:
+                return {
+                    'status': 'error',
+                    'message': 'db, login and password are required'
+                }
+
+            request.session.authenticate(db, login, password)
+            if request.session.uid is None:
+                return {
+                    'status': 'error',
+                    'message': 'Authentication failed'
+                }
+            print("request.session.uid:", request.session.uid)
+            request.session.db = db
+            registry = odoo.modules.registry.Registry(db)
+            with registry.cursor() as cr:
+                return {
+                    'status': 'success',
+                    'session_id': request.session.sid
+                }
+
         except Exception as e:
             return {
                 'status': 'error',

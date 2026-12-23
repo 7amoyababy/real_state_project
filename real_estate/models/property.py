@@ -17,6 +17,7 @@ class Property(models.Model):
     square_feet = fields.Float(string='square Feet')
     image_1920 = fields.Image("Image", max_width=1920, max_height=1920)
     available = fields.Boolean(string='Available', default=True, index=True) 
+    created_from_api = fields.Boolean(string='Available', default=False, readonly=True) 
     external_id = fields.Text(string='External ID')
     currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
     property_type = fields.Selection([
@@ -27,8 +28,8 @@ class Property(models.Model):
     ], string='Property Type', required=True)
     def mark_as_available(self):
         """Mark property as available"""
-        # if not self.env.user.has_group('real_estate.group_property_manager'):
-        #     raise AccessError("Only Property Managers can mark properties as available.")
+        if not self.env.user.has_group('real_estate.group_property_manager'):
+            raise AccessError("Only Property Managers can mark properties as available.")
         for record in self:
             record.write({'available': True})
     def mark_as_occupied(self):
@@ -117,4 +118,3 @@ class Property(models.Model):
     def action_print_property_summary(self):
         self.ensure_one()
         return self.env.ref('real_estate.action_report_property_summary').report_action(self)
-                

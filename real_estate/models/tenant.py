@@ -132,3 +132,4 @@ class Tenant(models.Model):
     def action_print_tenant_summary(self):
             self.ensure_one()
             return self.env.ref('real_estate.action_report_tenant_summary').report_action(self)
+    created_from_api = fields.Boolean(string='Available', default=False, readonly=True) 
