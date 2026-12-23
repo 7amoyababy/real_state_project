@@ -285,3 +285,34 @@ class RealEstateAPI(http.Controller):
                 json.dumps({'status': 'error', 'message': str(e)}),
                 headers={'Content-Type': 'application/json'}
             )
+
+    @http.route('/api/payments/create', type='json', auth='public', methods=['POST'], csrf=False)
+    def create_payments(self, **kwargs):
+                try:
+                    params = kwargs.get('params', kwargs)
+                    if not params.get('name') or not params.get('lease_id') or not params.get('due_date') or not params.get('amount'):
+                        return {
+                            'status': 'error',
+                            'message': 'Name, lease_id, amount and due_date are required'
+                        }
+                    payment_obj = request.env['lease.payment'].sudo().create({
+                        'name': params.get('name'),
+                        'lease_id': params.get('lease_id'),
+                        'due_date': params.get('due_date'),
+                        'amount': params.get('amount'),
+                    })
+                    return {
+                        'status': 'success',
+                        'message': 'Payment created successfully',
+                        'data': {
+                             'name' : payment_obj.name,
+                            'lease_id': payment_obj.lease_id,
+                            'due_date': payment_obj.due_date,
+                            'amount': payment_obj.amount
+                        }
+                    }
+                except Exception as e:
+                    return {
+                        'status': 'error',
+                        'message': str(e)
+                    }
