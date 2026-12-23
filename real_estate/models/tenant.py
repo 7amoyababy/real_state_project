@@ -24,6 +24,8 @@ class Tenant(models.Model):
     date_of_birth = fields.Date(string='Date of Birth')
     active = fields.Boolean(string='Active', default=True)
     notes = fields.Text(string='Notes')
+    external_id = fields.Text(string='External ID')
+
     user_id = fields.Many2one('res.users', string='Related User', index=True)
     currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
 
