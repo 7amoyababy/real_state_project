@@ -17,6 +17,7 @@ class Property(models.Model):
     square_feet = fields.Float(string='square Feet')
     image_1920 = fields.Image("Image", max_width=1920, max_height=1920)
     available = fields.Boolean(string='Available', default=True, index=True) 
+    external_id = fields.Text(string='External ID', required=True)
     currency_id = fields.Many2one('res.currency', string='Currency', default=lambda self: self.env.company.currency_id)
     property_type = fields.Selection([
         ('apartment', 'Apartment'),

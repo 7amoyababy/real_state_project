@@ -16,7 +16,7 @@ class RealEstateAPI(http.Controller):
         """
         try:
             today = datetime.now(pytz.timezone('Africa/Cairo'))
-            if today.weekday() == 2:  # Monday=0, Wednesday=2
+            if today.weekday() != 2:  # Monday=0, Wednesday=2
                 return request.make_response(
                     json.dumps({'status': 'error', 'message': 'Service is available only on Wednesday'}),
                     headers=[('Content-Type', 'application/json')],
@@ -177,3 +177,33 @@ class RealEstateAPI(http.Controller):
                         json.dumps({'status': 'error', 'message': str(e)}),
                         headers={'Content-Type': 'application/json'}
                     )
+    @http.route('/api/properties/create', type='json', auth='public', methods=['POST'], csrf=False)
+    def create_property(self, **kwargs):
+        try:
+            params = kwargs.get('params', kwargs)
+            if not params.get('name') or not params.get('price') or not params.get('external_id'):
+                return {
+                    'status': 'error',
+                    'message': 'Name, price and External ID are required'
+                }
+            property_obj = request.env['real_estate.property'].sudo().create({
+                'name': params.get('name'),
+                'price': params.get('price'),
+                'bedrooms': params.get('bedrooms', 0),
+                'property_type': params.get('property_type', 'house'),
+                'external_id': params.get('external_id'),
+            })
+            return {
+                'status': 'success',
+                'message': 'Property created successfully',
+                'data': {
+                    'property_id': property_obj.id,
+                    'name': property_obj.name,
+                    'external_id': property_obj.external_id
+                }
+            }
+        except Exception as e:
+            return {
+                'status': 'error',
+                'message': str(e)
+            }
