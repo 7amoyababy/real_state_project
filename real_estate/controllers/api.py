@@ -4,7 +4,8 @@ from odoo.http import request
 import json
 import hmac
 from functools import wraps
-
+from datetime import datetime
+import pytz
 class RealEstateAPI(http.Controller):
 
     @http.route('/api/properties/<int:property_id>', type='http', auth='public', methods=['GET'], csrf=False)
@@ -14,6 +15,13 @@ class RealEstateAPI(http.Controller):
         GET http://localhost:8017/api/properties/23
         """
         try:
+            today = datetime.now(pytz.timezone('Africa/Cairo'))
+            if today.weekday() == 2:  # Monday=0, Wednesday=2
+                return request.make_response(
+                    json.dumps({'status': 'error', 'message': 'Service is available only on Wednesday'}),
+                    headers=[('Content-Type', 'application/json')],
+                    status=403,
+                )
             prop = request.env['real_estate.property'].sudo().browse(property_id)
             
             if not prop.exists():
