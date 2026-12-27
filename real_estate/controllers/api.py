@@ -513,3 +513,38 @@ class RealEstateAPI(http.Controller):
                 'state': lease.state,
             } for lease in leases],
         })
+
+
+    @http.route('/api/leases/list', type='json', auth='none', methods=['POST'], csrf=False)
+    def list_leases(self, **kwargs):
+        authorization_token = request.httprequest.headers.get('Authorization', '')
+        print(authorization_token)
+        TOKEN ='0f0329411cfb56029b0489c4d444b9acd5c3565b'
+        if authorization_token != f'Bearer {TOKEN}':
+            return request.make_json_response({'status': 'error', 'message': 'Unauthorized'}, status=401)
+        try:
+            params = kwargs
+            if not params.get('start_date') :
+                return {
+                    'status': 'error',
+                    'message': 'Start Date is required'
+                }
+            domain = []
+            if params.get('start_date'):
+                domain.append(('start_date', '=', params['start_date']))
+            
+
+            leases = request.env['real_estate.lease'].sudo().search(domain)
+            data = [{
+                'id': lease.id,
+                'name': lease.name,
+                'start_date': fields.Date.to_string(lease.start_date),
+                'end_date': fields.Date.to_string(lease.end_date),
+            } for lease in leases]
+
+            return {'status': 'success', 'count': len(data), 'data': data}
+        except Exception as e:
+            return {
+                'status': 'error',
+                'message': str(e)
+            }
