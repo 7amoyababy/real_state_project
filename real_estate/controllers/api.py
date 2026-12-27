@@ -8,7 +8,7 @@ from datetime import datetime
 import pytz
 class RealEstateAPI(http.Controller):
 
-    @http.route('/api/properties/<int:property_id>', type='http', auth='public', methods=['GET'], csrf=False)
+    @http.route('/api/properties/<int:property_id>', type='http', auth='user', methods=['GET'], csrf=False)
 # @validate_token
     def get_property(self, property_id):
         """
