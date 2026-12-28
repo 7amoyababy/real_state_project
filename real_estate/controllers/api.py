@@ -6,6 +6,10 @@ import hmac
 from functools import wraps
 from datetime import datetime
 import pytz
+import logging
+_logger = logging.getLogger(__name__)
+
+
 class RealEstateAPI(http.Controller):
 
     @http.route('/api/properties/<int:property_id>', type='http', auth='user', methods=['GET'], csrf=False)
@@ -516,35 +520,29 @@ class RealEstateAPI(http.Controller):
 
 
     @http.route('/api/leases/list', type='json', auth='none', methods=['POST'], csrf=False)
-    def list_leases(self, **kwargs):
-        authorization_token = request.httprequest.headers.get('Authorization', '')
-        print(authorization_token)
-        TOKEN ='0f0329411cfb56029b0489c4d444b9acd5c3565b'
-        if authorization_token != f'Bearer {TOKEN}':
-            return request.make_json_response({'status': 'error', 'message': 'Unauthorized'}, status=401)
-        try:
-            params = kwargs
-            if not params.get('start_date') :
-                return {
-                    'status': 'error',
-                    'message': 'Start Date is required'
-                }
-            domain = []
-            if params.get('start_date'):
-                domain.append(('start_date', '=', params['start_date']))
-            
+    def list_leases(self, start_date=None, **kwargs):
+        header = request.httprequest.headers.get('Authorization', '')
+        token = header[7:].strip() if header.startswith('Bearer ') else ''
 
-            leases = request.env['real_estate.lease'].sudo().search(domain)
+        uid = token and request.env['res.users.apikeys']._check_credentials(scope='rpc', key=token)
+        if not uid:
+            return {'status': 'error', 'message': 'Unauthorized'}
+
+        request.update_env(user=uid)
+
+        if not start_date:
+            return {'status': 'error', 'message': 'Start Date is required'}
+
+        try:
+            leases = request.env['real_estate.lease'].search([('start_date', '=', start_date)])
             data = [{
                 'id': lease.id,
                 'name': lease.name,
                 'start_date': fields.Date.to_string(lease.start_date),
                 'end_date': fields.Date.to_string(lease.end_date),
             } for lease in leases]
+        except Exception:
+            _logger.exception('Failed to list leases')
+            return {'status': 'error', 'message': 'Could not list leases'}
 
-            return {'status': 'success', 'count': len(data), 'data': data}
-        except Exception as e:
-            return {
-                'status': 'error',
-                'message': str(e)
-            }
+        return {'status': 'success', 'count': len(data), 'data': data}
