@@ -1,4 +1,4 @@
 # -*- coding: utf-8 -*-
 
 from . import controllers
-from . import tenant_controller, api
+from . import tenant_controller, api, xslxcontroller

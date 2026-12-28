@@ -6,6 +6,7 @@ class Property(models.Model):
     _description = 'Real Estate Property'
     _inherit = ['image.mixin']
     name = fields.Char(string='Property Name', required=True, index=True)
+    created_date = fields.Char(string='Created Date')
     description = fields.Text(string='Description')
     agent_id = fields.Many2one('res.users', string='Agent', default=lambda self: self.env.user, index=True)
     price = fields.Float(string='Monthly Rent', required=True, groups="real_estate.group_property_manager" )    
@@ -118,3 +119,9 @@ class Property(models.Model):
     def action_print_property_summary(self):
         self.ensure_one()
         return self.env.ref('real_estate.action_report_property_summary').report_action(self)
+    def action_export_excel(self):
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/real_estate/property/excel_export/{self.id}',
+            'target': 'self',
+        }

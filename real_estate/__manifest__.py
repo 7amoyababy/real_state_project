@@ -48,6 +48,7 @@ Long description of module's purpose
         'views/lease_payment_views.xml',
         'views/payment_method_view.xml',
         'views/maintenance_request_views.xml',
+        'wizard/lease_report_wizard.xml',
         'wizard/maintenance_request_wizard_views.xml',
         'wizard/lease_payment_wizard_views.xml',
         'wizard/bulk_action_maintenance_wizard_views.xml',

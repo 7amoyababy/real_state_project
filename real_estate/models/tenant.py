@@ -133,3 +133,9 @@ class Tenant(models.Model):
             self.ensure_one()
             return self.env.ref('real_estate.action_report_tenant_summary').report_action(self)
     created_from_api = fields.Boolean(string='Available', default=False, readonly=True) 
+    def action_export_excel(self):
+        return {
+            'type': 'ir.actions.act_url',
+            'url': f'/real_estate/tenant/excel_export/{self.id}',
+            'target': 'self',
+        }

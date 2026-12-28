@@ -41,4 +41,12 @@
               parent="menu_real_estate_root"
               action="action_maintenance_request"
               sequence="16"/>
+              <!-- Reports Requests Menu -->
+    
+    <!-- Add to menu, like menu_rent_roll_report -->
+    <menuitem id="menu_lease_report"
+              name="Lease Report"
+              parent="menu_real_estate_root"
+              action="action_lease_report_wizard"
+              sequence="20"/>
 </odoo>
