@@ -372,13 +372,8 @@ class RealEstateAPI(http.Controller):
                 'message': str(e)
             }
 
-    @http.route('/api/properties/list', type='json', auth='none', methods=['POST'], csrf=False)
+    @http.route('/api/properties/list', type='json', auth='public', methods=['POST'], csrf=False)
     def list_properties(self, **kwargs):
-        authorization_token = request.httprequest.headers.get('Authorization', '')
-        print(authorization_token)
-        TOKEN ='0f0329411cfb56029b0489c4d444b9acd5c3565b'
-        if authorization_token != f'Bearer {TOKEN}':
-            return request.make_json_response({'status': 'error', 'message': 'Unauthorized'}, status=401)
         try:
             params = kwargs
             domain = []

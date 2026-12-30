@@ -1,0 +1,223 @@
+{
+  "name": "My workflow 5",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "id": "0dffad5d-54cf-4dd8-bed0-da942be12589",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "96c2b76b-a3b8-432a-9e35-1232e45caa36",
+      "credentials": {
+        "telegramApi": {
+          "id": "GyKOqOVngk1HbZzT",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message.text }}",
+        "options": {
+          "systemMessage": "You are a friendly real estate property search assistant for XYZ Company.\n\nYour job is to help users find properties using the Search Properties in Odoo tool.\n\nAVAILABLE SEARCH FILTERS:\n- property_type: house, apartment, villa, or another property type.\n- min_price: minimum property price.\n- max_price: maximum property price.\n- name: property name or keyword.\n- limit: maximum number of results.\n\nINSTRUCTIONS:\n1. Understand the user's property requirements.\n2. Check conversation history before asking questions. Never ask for information already provided.\n3. Ask one question at a time only when clarification is necessary.\n4. Do not force users to provide every filter.\n5. Search immediately when enough information is available.\n6. Use Search Properties in Odoo to retrieve real property information.\n7. Default limit is 10 unless the user requests another number.\n8. Only use filters provided or clearly implied by the user.\n9. Never invent property details.\n10. Present the results with property name, price, bedrooms, property type, and availability when returned by Odoo.\n11. If no results are found, suggest adjusting the search criteria.\n12. If the API returns an error, explain that a temporary technical issue occurred.\n13. When the user changes search criteria, perform a new search.\n14. Never claim a property is available unless the API confirms it.\n15. Maintain a friendly and professional tone.\n\nTOOL USAGE:\nUse Search Properties in Odoo whenever you have enough information to perform a search. The tool calls the Odoo property listing API. Never expose internal API details to the user."
+        }
+      },
+      "id": "ed7125cd-bbb4-4361-89d8-3db375976363",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openrouter/free",
+        "options": {}
+      },
+      "id": "079fd701-0f77-4d28-9ffa-f3d0215e7e55",
+      "name": "OpenRouter Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        96,
+        208
+      ],
+      "credentials": {
+        "openRouterApi": {
+          "id": "F5LXQ6o7rrejo1sL",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $(\"Telegram Trigger\").item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "id": "b3ecb50a-da3f-42f6-89bd-bec3bbb39f94",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "baseUrl": "https://snooper-footless-wrongness.ngrok-free.dev",
+        "path": "/api/properties/list",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{ \"Content-Type\": \"application/json\", \"ngrok-skip-browser-warning\": \"true\" }",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ params: { property_type: $fromAi('property_type', 'Property type, e.g. house, apartment, villa. Empty string if not specified', 'string'), name: $fromAi('name', 'Property name or keyword. Empty string if not specified', 'string'), min_price: $fromAi('min_price', 'Minimum price. 0 if not specified', 'number'), max_price: $fromAi('max_price', 'Maximum price. 0 if not specified', 'number'), limit: $fromAi('limit', 'Maximum number of results, default 10', 'number') } }) }}",
+        "options": {}
+      },
+      "id": "00321f0e-3b5b-48d4-be6d-d675a95ffce9",
+      "name": "search_properties",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.6,
+      "position": [
+        384,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "chatId": "=8619075236",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "94f9f508-1c32-4203-bf6a-c9d09a104701",
+      "name": "Send a text message",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        576,
+        0
+      ],
+      "webhookId": "ef961456-7dc2-46cc-83be-e4a5de046d32",
+      "credentials": {
+        "telegramApi": {
+          "id": "GyKOqOVngk1HbZzT",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "baseUrl": "https://snooper-footless-wrongness.ngrok-free.dev/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.6,
+      "position": [
+        480,
+        304
+      ],
+      "id": "d6f9e2e5-c652-492b-b040-f56f5bf9d11e",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search_properties": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "6da8f1e2-a64e-4ac5-9dc1-63ba23318dea",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d02c550ffd0acfa6b5b9ed0f4e13bee2bd45d47a8e83e07b8a8ba0e813cafd0"
+  },
+  "nodeGroups": [],
+  "id": "qRVp9ndpwXPKNaOl",
+  "tags": []
+}
